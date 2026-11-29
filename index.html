@@ -230,8 +230,8 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
           <article class="surface settings-panel" id="pwa-install-panel"><div class="settings-icon mint"><svg class="ic"><use href="#i-download"></use></svg></div><h2>Instalar aplicativo</h2><p id="pwa-install-info">Adicione o AMO Finanças à tela inicial para abrir como aplicativo.</p><div class="settings-actions"><button class="btn btn-primary" type="button" id="pwa-install-btn" hidden>Instalar aplicativo</button></div></article>
           <article class="surface settings-panel" id="supabase-panel">
             <div class="settings-icon mint"><svg class="ic"><use href="#i-repeat"></use></svg></div>
-            <h2>Sincronização manual com Supabase</h2>
-            <p>Envie ou restaure uma cópia dos lançamentos, planejamentos, categorias e preferências.</p>
+            <h2>Sincronização automática com Supabase</h2>
+            <p>Sincroniza ao abrir, ao retornar ao aplicativo e após alterações, incluindo cofrinhos. Os botões manuais continuam disponíveis.</p>
             <form id="supabase-login">
               <label class="field-label" for="supabase-url">URL do projeto</label>
               <input class="field" id="supabase-url" type="url" placeholder="https://seu-projeto.supabase.co" required>
@@ -321,6 +321,8 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
   }
   const defaultSettings = () => ({name:'',hideValues:false,backupReminder:true,lastBackup:null});
   const empty = () => ({version:2,transactions:[],plans:{},categories:cloneCats(),settings:defaultSettings(),cofrinhos:[]});
+  let localLoadFailed = false;
+  let onLocalSaved = null;
   let state = loadState();
   let selectedMonth = localDate().slice(0,7);
   let activeView = 'overview';
@@ -459,12 +461,13 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       if (!stored) return empty();
       return normalizeBackup(JSON.parse(stored));
     } catch (err) {
+      localLoadFailed=true;
       console.error('Falha ao carregar os dados locais:',err);
       return empty();
     }
   }
-  function persist() {
-    try {localStorage.setItem(KEY,JSON.stringify(state));return true}
+  function persist(fromCloud=false) {
+    try {localStorage.setItem(KEY,JSON.stringify(state));if(!fromCloud)onLocalSaved?.();return true}
     catch (err) {console.error('Falha ao salvar dados:',err);notify('Falha ao salvar neste navegador. Exporte um backup.',true);return false}
   }
   function generateId() {return typeof crypto!=='undefined' && typeof crypto.randomUUID==='function'?crypto.randomUUID():`tx-${Date.now()}-${Math.random().toString(36).slice(2)}`}
@@ -992,9 +995,10 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       if(file.size>10*1024*1024)throw new Error('Arquivo muito grande (máximo 10 MB).');
       const raw=JSON.parse(await file.text());
       const data=normalizeBackup(raw);
-      if(!confirm(`Este backup contém ${data.transactions.length} lançamentos e ${Object.keys(data.plans).length} planejamentos. Importar vai SUBSTITUIR todos os dados atuais (lançamentos, categorias e preferências) deste navegador. Deseja continuar?`))return;
+      if(!confirm(`Este backup contém ${data.transactions.length} lançamentos e ${Object.keys(data.plans).length} planejamentos. Importar vai SUBSTITUIR todos os dados atuais (lançamentos, categorias e preferências) deste navegador e poderá atualizar a cópia na nuvem se estiver conectado. Deseja continuar?`))return;
       const before=state;state=data;
       if(!persist()){state=before;return;}
+      localLoadFailed=false;
       render();notify('Dados importados com sucesso!');
     } catch(err) {
       console.error('Falha ao importar:',err);
@@ -1003,7 +1007,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
   }
   function clearData() {
     if(!state.transactions.length&&!Object.keys(state.plans).length){notify('Não há dados para excluir.');return}
-    if(!confirm('ATENÇÃO: todos os lançamentos e planejamentos serão apagados (cofrinhos serão preservados) deste navegador (suas categorias e preferências serão mantidas). Essa ação não pode ser desfeita. Você já fez o backup?'))return;
+    if(!confirm('ATENÇÃO: todos os lançamentos e planejamentos serão apagados (cofrinhos serão preservados) deste navegador (suas categorias e preferências serão mantidas). A exclusão também será sincronizada com a nuvem se estiver conectado. Essa ação não pode ser desfeita. Você já fez o backup?'))return;
     const typed=prompt('Para confirmar a exclusão definitiva, digite APAGAR:');
     if(typed!=='APAGAR'){notify('Exclusão cancelada.');return}
     const before=state;state={...empty(),categories:before.categories,settings:before.settings,cofrinhos:before.cofrinhos};
@@ -1021,6 +1025,34 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     setStatus('Conecte-se ao Supabase nos Ajustes.');
     let session=null;
     let busy=false;
+    let timer=null, queued=false, retryDelay=30000;
+    const META_KEY='amo_financas_auto_sync_v1';
+    const conflictMessage='Conflito: existem versões diferentes. Use ↑ para manter os dados locais ou ↓ para restaurar a nuvem.';
+    const scope=()=>session.url+'|'+session.userId;
+    const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+    const snapshot=()=>normalizeBackup(state);
+    async function fingerprint(data){
+      const str=canonical(data);
+      if(!globalThis.crypto?.subtle)return 'json:'+str;
+      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+      return 'sha256:'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    function readMeta(){try{return JSON.parse(localStorage.getItem(META_KEY)||'null')}catch{return null}}
+    function recordMeta(hash,revision){
+      localStorage.setItem(META_KEY,JSON.stringify({scope:scope(),hash,revision}));
+    }
+    function schedule(delay=700){
+      if(!session)return;
+      clearTimeout(timer);timer=null;
+      if(busy){queued=true;return;}
+      if(navigator.onLine===false){setStatus('Sem internet · alterações salvas no dispositivo.');return;}
+      timer=setTimeout(()=>{timer=null;autoSync()},delay);
+    }
+    onLocalSaved=()=>{
+      if(!session)return;
+      if(!busy)setStatus('Alterações locais · sincronização pendente…');
+      schedule();
+    };
     const CONFIG_KEY='amo_financas_supabase_config_v1';
     const SESSION_KEY='amo_financas_supabase_session_v1';
     function saveConnection(){
@@ -1042,7 +1074,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
           session={...config,...auth};
           form.classList.add('hidden');actions.classList.remove('hidden');
           // Renove a sessão sob demanda, sem apagar a conexão ao iniciar offline.
-          setStatus('Sessão recuperada. Pronto para enviar ou restaurar.');
+          setStatus('Sessão recuperada. Verificando a nuvem…');
         }
       }catch(e){console.warn('Falha ao recuperar conexão:',e)}
     }
@@ -1070,7 +1102,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       try {
         response=await fetch(config.url+path,{
           method,headers,body:JSON.stringify(body),cache:'no-store',
-          credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)
+          credentials:'omit',redirect:'error',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(20000):undefined
         });
       } catch {
         throw new Error('Falha de conexão. Verifique a internet e a URL do projeto.');
@@ -1091,21 +1123,28 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       return response.status===204?null:response.json();
     }
 
-    async function run(operation) {
-      if(busy)return;
+    async function run(operation,automatic=false) {
+      if(busy){if(automatic)queued=true;return;}
+      clearTimeout(timer);timer=null;
       busy=true;
+      let failed=false;
       controls.forEach(control=>{control.disabled=true});
       setStatus('Sincronizando…');
       try {
         setStatus(await operation());
+        retryDelay=30000;
       } catch(error) {
-        setStatus(error.message);
-        notify(error.message,true);
+        failed=true;
+        setStatus(error.message+(automatic&&session?' · nova tentativa automática.':''));
+        if(!automatic||!session)notify(error.message,true);
       } finally {
         busy=false;
         controls.forEach(control=>{control.disabled=false});
         form.classList.toggle('hidden',Boolean(session));
         actions.classList.toggle('hidden',!session);
+        const again=queued;queued=false;
+        if(session&&again)schedule(failed?retryDelay:200);
+        else if(session&&automatic&&failed){schedule(retryDelay);retryDelay=Math.min(retryDelay*2,300000);}
       }
     }
 
@@ -1128,6 +1167,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
         if(!result?.access_token||!result.user?.id)throw new Error('O Supabase não retornou uma sessão válida.');
         session={...config,token:result.access_token,refreshToken:result.refresh_token,expiresAt:Date.now()+((result.expires_in||3600)*1000),userId:result.user.id,email:result.user.email};
         saveConnection();
+        queued=true;
         return 'Conectado como '+session.email+'.';
       });
     });
@@ -1135,35 +1175,80 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     const table='/rest/v1/amo_financas_sync';
     const ownRow=()=>table+'?user_id=eq.'+encodeURIComponent(session.userId);
 
-    const push=()=>run(async()=>{
-      await ensureSession();
-      const [remote]=await request(session,ownRow()+'&select=revision');
-      const message=remote?'Substituir a cópia no Supabase pelos dados deste navegador?':'Enviar os dados deste navegador para o Supabase?';
-      if(!confirm(message))return 'Envio cancelado.';
-      const payload=normalizeBackup(state);
+    const getRemote=async()=>{
+      const rows=await request(session,ownRow()+'&select=payload,revision');
+      if(!Array.isArray(rows)||rows.length>1)throw new Error('Resposta inesperada da nuvem.');
+      return rows[0]||null;
+    };
+    async function sendSnapshot(payload,remote){
       const rows=remote
         ? await request(session,ownRow()+'&revision=eq.'+remote.revision,'PATCH',{payload,revision:remote.revision+1},true)
         : await request(session,table,'POST',{payload},true);
-      if(rows?.length!==1)throw new Error('A cópia na nuvem mudou em outro dispositivo. Consulte a versão atual antes de tentar novamente.');
+      if(rows?.length!==1)throw new Error('A cópia na nuvem mudou em outro dispositivo.');
+      return rows[0];
+    }
+    function applySnapshot(data){
+      const before=state;state=data;
+      if(!persist(true)){state=before;throw new Error('Não foi possível salvar a cópia da nuvem neste dispositivo.');}
+      localLoadFailed=false;
+      render();
+    }
+    function unchanged(payload,stored){return canonical(snapshot())===canonical(payload)&&localStorage.getItem(KEY)===stored;}
+    const synced=()=> 'Sincronizado · '+new Date().toLocaleString('pt-BR');
+    function autoSync(){
+      if(!session)return;
+      if(navigator.onLine===false){setStatus('Sem internet · dados locais preservados.');return;}
+      return run(async()=>{
+        await ensureSession();
+        const local=snapshot(),stored=localStorage.getItem(KEY),meta=readMeta();
+        const localHash=await fingerprint(local);
+        const remote=await getRemote();
+        const data=remote?normalizeBackup(remote.payload):null;
+        const remoteHash=data?await fingerprint(data):null;
+        if(!unchanged(local,stored)){queued=true;return 'Alterações novas · verificando novamente…';}
+        // Uma conta diferente nunca recebe automaticamente os dados da conta anterior.
+        if(meta&&meta.scope!==scope())return 'Conta diferente · confirme ↑ ou ↓ para vincular os dados locais.';
+        if(localLoadFailed)return 'Dados locais não puderam ser lidos. Use ↓ para restaurar ou importe um backup.';
+        if(remote&&localHash===remoteHash){recordMeta(localHash,remote.revision);return synced();}
+        if(!remote){
+          if(meta)return 'Cópia da nuvem ausente · confirme ↑ para recriar.';
+          const row=await sendSnapshot(local,null);recordMeta(localHash,row.revision);return synced();
+        }
+        if((meta&&localHash===meta.hash)||(!meta&&localHash===await fingerprint(normalizeBackup(empty())))){
+          if(!unchanged(local,stored)){queued=true;return 'Alterações novas · verificando novamente…';}
+          applySnapshot(data);recordMeta(remoteHash,remote.revision);return synced();
+        }
+        if(meta&&remoteHash===meta.hash){
+          if(!unchanged(local,stored)){queued=true;return 'Alterações novas · verificando novamente…';}
+          const row=await sendSnapshot(local,remote);recordMeta(localHash,row.revision);return synced();
+        }
+        // Primeira sincronização com duas bases diferentes, ou edição em ambos os dispositivos.
+        return conflictMessage;
+      },true);
+    }
+    const push=()=>run(async()=>{
+      await ensureSession();
+      const remote=await getRemote();
+      const message=remote?'Substituir a cópia no Supabase pelos dados deste navegador?':'Enviar os dados deste navegador para o Supabase?';
+      if(!confirm(message))return 'Envio cancelado.';
+      if(localLoadFailed)throw new Error('Dados locais não puderam ser lidos. Restaure ou importe um backup primeiro.');
+      const payload=snapshot(),hash=await fingerprint(payload);
+      const row=await sendSnapshot(payload,remote);
+      recordMeta(hash,row.revision);
       notify('Cópia enviada ao Supabase.');
-      return 'Último envio: '+new Date().toLocaleString('pt-BR');
+      return synced();
     });
-
     const pull=()=>run(async()=>{
       await ensureSession();
-      const [remote]=await request(session,ownRow()+'&select=payload');
+      const before=snapshot(),stored=localStorage.getItem(KEY);
+      const remote=await getRemote();
       if(!remote)return 'Ainda não há uma cópia no Supabase para esta conta.';
-      const data=normalizeBackup(remote.payload);
+      const data=normalizeBackup(remote.payload),hash=await fingerprint(data);
       if(!confirm('Restaurar '+data.transactions.length+' lançamentos e '+data.cofrinhos.length+' cofrinhos do Supabase? Todos os dados financeiros locais serão substituídos pela cópia da nuvem.'))return 'Restauração cancelada.';
-      const before=state;
-      state=data;
-      if(!persist()){
-        state=before;
-        return 'A cópia do Supabase não foi aplicada.';
-      }
-      render();
+      if(!unchanged(before,stored))throw new Error('Dados locais mudaram durante a restauração. Tente novamente.');
+      applySnapshot(data);recordMeta(hash,remote.revision);
       notify('Cópia restaurada do Supabase.');
-      return 'Última restauração: '+new Date().toLocaleString('pt-BR');
+      return synced();
     });
     $('#supabase-push').addEventListener('click',push);
     $('#supabase-pull').addEventListener('click',pull);
@@ -1182,6 +1267,16 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       return 'Desconectado.';
     }));
     restoreConnection();
+    if(session)schedule(0);
+    window.addEventListener('online',()=>schedule(0));
+    window.addEventListener('offline',()=>{if(session&&!busy)setStatus('Sem internet · dados locais preservados.');});
+    window.addEventListener('focus',()=>{if(!busy)schedule(200);});
+    window.addEventListener('pageshow',e=>{if(e.persisted)schedule(0);});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(0);});
+    window.addEventListener('storage',e=>{
+      if(e.key!==KEY||!e.newValue)return;
+      try{state=normalizeBackup(JSON.parse(e.newValue));localLoadFailed=false;render();schedule();}catch(err){console.warn('Dados de outra aba inválidos:',err);}
+    });
   }
   function exportCsv() {
     const d=monthData(selectedMonth);
