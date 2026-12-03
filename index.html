@@ -198,7 +198,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
   <p class="jar-hint">Reservar ou retirar dinheiro é uma transferência interna: não altera entradas ou despesas. O saldo livre é uma estimativa baseada nos lançamentos cadastrados.</p>
 </section>
 <div id="jar-modal" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="jar-modal-title"><div class="modal-header"><h2 id="jar-modal-title">Novo cofrinho</h2><button type="button" class="icon-btn close-modal" id="jar-close" aria-label="Fechar">✕</button></div><form id="jar-form"><input id="jar-id" type="hidden"><label class="field-label" for="jar-name">Nome do cofrinho</label><input class="field" id="jar-name" required maxlength="60" placeholder="Ex.: Reserva de emergência"><label class="field-label" for="jar-goal">Meta (R$) — opcional</label><input class="field" id="jar-goal" inputmode="decimal" placeholder="Ex.: 5.000,00"><button class="btn btn-primary" type="submit">Salvar cofrinho</button></form></div></div>
-<div id="jar-move-modal" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="jar-move-title"><div class="modal-header"><h2 id="jar-move-title">Reservar valor</h2><button type="button" class="icon-btn close-modal" id="jar-move-close" aria-label="Fechar">✕</button></div><form id="jar-move-form"><label class="field-label" for="jar-move-amount">Valor (R$)</label><input class="field" id="jar-move-amount" required inputmode="decimal" placeholder="0,00"><button type="submit" class="btn btn-primary">Confirmar</button></form></div></div>
+<div id="jar-move-modal" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="jar-move-title"><div class="modal-header"><h2 id="jar-move-title">Reservar valor</h2><button type="button" class="icon-btn close-modal" id="jar-move-close" aria-label="Fechar">✕</button></div><form id="jar-move-form"><div id="jar-mode-wrap"><label class="field-label" for="jar-move-mode">Tipo de reserva</label><select class="field" id="jar-move-mode"><option value="fixed">Valor em reais (R$)</option><option value="percent">Porcentagem (%)</option></select></div><div id="jar-percent-wrap" class="hidden"><label class="field-label" for="jar-percent-base">Calcular sobre</label><select class="field" id="jar-percent-base"><option value="income">Todas as entradas do mês</option><option value="salary">Somente salários do mês</option></select></div><label class="field-label" for="jar-move-amount" id="jar-move-label">Valor (R$)</label><input class="field" id="jar-move-amount" required inputmode="decimal" placeholder="0,00"><p class="percent-preview hidden" id="jar-percent-preview" aria-live="polite"></p><button type="submit" class="btn btn-primary">Confirmar</button></form></div></div>
         <section class="screen hidden" id="screen-planning" data-screen="planning">
           <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> PLANEJE MELHOR</div><h1>Metas e <span>limites.</span></h1><p>Defina seus objetivos para o mês selecionado.</p></div></div>
           <div class="planning-grid">
@@ -275,10 +275,12 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       <div id="amount-mode-wrap"><label class="field-label">Como calcular a saída?</label><div class="amount-switch" role="group" aria-label="Tipo de valor"><button type="button" data-mode="fixed" class="amount-btn active">Valor em R$</button><button type="button" data-mode="percent" class="amount-btn">Porcentagem (%)</button></div></div>
       <label class="field-label" for="tx-amount" id="amount-label">Valor (R$)</label><div class="money-field tx-value-field"><span id="amount-prefix">R$</span><input id="tx-amount" type="text" inputmode="decimal" autocomplete="off" required placeholder="0,00"></div>
       <div id="percent-fields" class="percent-fields hidden"><label class="field-label" for="tx-percent-base">Calcular porcentagem sobre</label><select id="tx-percent-base" class="field"><option value="income">Total de entradas do mês</option><option value="salary">Somente salários do mês</option></select><p class="percent-preview" id="percent-preview"></p></div>
-      <label class="checkbox-row"><input id="tx-recurring" type="checkbox"><span class="custom-checkbox"><svg class="ic"><use href="#i-check"></use></svg></span><span><strong>Repetir todos os meses</strong><small>Ideal para salários e contas fixas</small></span></label>
+      <div id="tx-scope-wrap" class="hidden"><label class="field-label" for="tx-scope">Aplicar alterações a</label><select class="field" id="tx-scope"><option value="one">Somente este mês</option><option value="all">Toda a série recorrente</option></select><p class="form-hint">Parcelas já personalizadas permanecem independentes ao editar a série.</p></div><label id="tx-recurring-wrap" class="checkbox-row"><input id="tx-recurring" type="checkbox"><span class="custom-checkbox"><svg class="ic"><use href="#i-check"></use></svg></span><span><strong>Repetir todos os meses</strong><small>Ideal para salários e contas fixas</small></span></label>
+      <div id="tx-limit-wrap" class="hidden"><label class="field-label" for="tx-limit">Limite de parcelas (opcional)</label><input class="field" id="tx-limit" type="number" min="1" max="1200" step="1" placeholder="Sem limite"><p class="form-hint" id="tx-limit-hint">Deixe em branco para repetir indefinidamente. A primeira parcela conta no total.</p></div>
       <div class="modal-footer"><button type="button" id="cancel-modal" class="btn btn-outline">Cancelar</button><button type="submit" class="btn btn-primary" id="save-transaction">Salvar lançamento</button></div>
     </form>
   </div></div>
+  <div id="delete-recurring-modal" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-recurring-title"><div class="modal-header"><h2 id="delete-recurring-title">Excluir recorrência</h2><button type="button" class="icon-btn close-modal" id="delete-recurring-close" aria-label="Fechar">✕</button></div><p id="delete-recurring-note" class="form-hint"></p><div style="display:grid;gap:10px;margin-top:18px"><button class="btn btn-danger" id="delete-recurring-one">Excluir somente este mês</button><button class="btn btn-outline" id="delete-recurring-all">Excluir toda a série</button><button class="btn btn-outline" id="delete-recurring-cancel">Cancelar</button></div></div></div>
   <div id="cat-modal-backdrop" class="modal-backdrop hidden" style="z-index:45"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title"><div class="modal-header"><div><div class="eyebrow">CATEGORIA</div><h2 id="cat-modal-title">Nova categoria</h2></div><button type="button" id="close-cat-modal" class="icon-btn close-modal" aria-label="Fechar"><svg class="ic"><use href="#i-x"></use></svg></button></div>
     <form id="category-form" novalidate>
       <label class="field-label" for="cat-name">Nome</label><input class="field" id="cat-name" type="text" maxlength="24" required placeholder="Ex.: Pets, Academia, Viagens…" autocomplete="off">
@@ -331,6 +333,8 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
   let formKind = 'expense';
   let formMode = 'fixed';
   let editingId = null;
+  let editingMonth = null;
+  let pendingRecurringDelete = null;
   let previousFocus = null;
   let toastTimer;
   let filterCategory = 'all';
@@ -421,13 +425,21 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     const mode=t.kind==='income'?'fixed':t.amountType;
     if (!['fixed','percent'].includes(mode)) throw new Error('Tipo de valor inválido no backup.');
     if (mode==='percent' && t.value>100000) throw new Error('Porcentagem inválida no backup.');
+    const recurring=t.recurring===true;
+    const limit=t.installmentLimit;
+    if(limit!=null&&(!Number.isInteger(limit)||limit<1||limit>1200))throw new Error('Limite de parcelas inválido no backup.');
+    if(t.skippedMonths!=null&&(!Array.isArray(t.skippedMonths)||t.skippedMonths.length>100000||!t.skippedMonths.every(validMonth)))throw new Error('Exceções de recorrência inválidas no backup.');
+    const skipped=recurring?[...new Set(t.skippedMonths||[])].sort():[];
     return {
       id:typeof t.id==='string' && t.id.trim()?t.id:generateId(),
       kind:t.kind,title:t.title.trim().slice(0,100),
       category:hasCategory(t.kind,t.category,cs)?t.category:'Outros',
       amountType:mode,value:Math.round(t.value*10000)/10000,
       percentBase:t.percentBase==='salary'?'salary':'income',
-      date:t.date,recurring:t.recurring===true,
+      date:t.date,recurring,
+      ...(recurring&&limit!=null?{installmentLimit:limit}:{}),
+      ...(skipped.length?{skippedMonths:skipped}:{}),
+      ...(!recurring&&typeof t.seriesId==='string'&&t.seriesId?{seriesId:t.seriesId}:{}),
       createdAt:typeof t.createdAt==='string'?t.createdAt:new Date().toISOString()
     };
   }
@@ -486,7 +498,13 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>toast.classList.remove('show'),action?6500:3300);
   }
-  function matchesMonth(t,month) {return t.recurring?t.date.slice(0,7)<=month:t.date.slice(0,7)===month}
+  function monthIndex(month){return Number(month.slice(0,4))*12+Number(month.slice(5,7))-1;}
+  function installmentNumber(t,month){return monthIndex(month)-monthIndex(t.date.slice(0,7))+1;}
+  function matchesMonth(t,month) {
+    if(!t.recurring)return t.date.slice(0,7)===month;
+    const n=installmentNumber(t,month);
+    return n>=1&&(!t.installmentLimit||n<=t.installmentLimit)&&!(t.skippedMonths||[]).includes(month);
+  }
   function occurrenceDate(t,month) {
     if (!t.recurring) return t.date;
     const day=Number(t.date.slice(-2));
@@ -506,27 +524,35 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     const expenses=rows.filter(t=>t.kind==='expense').reduce((sum,t)=>sum+t.calculated,0);
     return {month,rows,income,salary,expenses,balance:income-expenses,incomeCount:incomes.length,expenseCount:rows.filter(t=>t.kind==='expense').length};
   }
-  // Agrega por mês sem repetir o cálculo ou a ordenação de cada lançamento.
-  // A recorrência vai até o mês atual ou o último mês com lançamento, o que for posterior.
-  function totalBalanceData() {
+  // Agrega recorrências por eventos de início, término e exceção, sem materializar parcelas.
+  function accumulatedThrough(cutoff=null) {
     const current=localDate().slice(0,7);
-    let first=current,last=current;
+    let first=cutoff||current,last=cutoff||current;
+    for(const t of state.transactions){const m=t.date.slice(0,7);if(m<first)first=m;if(!cutoff&&m>last)last=m;}
     const groups=new Map();
     const blank=()=>({income:0,salary:0,fixed:0,incomePercent:0,salaryPercent:0});
-    for(const t of state.transactions){
-      const month=t.date.slice(0,7);
-      if(month<first)first=month;
-      if(month>last)last=month;
-      if(!groups.has(month))groups.set(month,{regular:blank(),recurring:blank()});
-      const b=groups.get(month)[t.recurring?'recurring':'regular'];
-      if(t.kind==='income'){b.income+=t.value;if(t.category==='Salário')b.salary+=t.value;}
-      else if(t.amountType==='percent')b[t.percentBase==='salary'?'salaryPercent':'incomePercent']+=t.value/100;
-      else b.fixed+=t.value;
+    function event(m,t,sign,recurring){
+      if(!validMonth(m)||m>last)return;
+      if(!groups.has(m))groups.set(m,{regular:blank(),recurring:blank()});
+      const b=groups.get(m)[recurring?'recurring':'regular'];
+      if(t.kind==='income'){b.income+=sign*t.value;if(t.category==='Salário')b.salary+=sign*t.value;}
+      else if(t.amountType==='percent')b[t.percentBase==='salary'?'salaryPercent':'incomePercent']+=sign*t.value/100;
+      else b.fixed+=sign*t.value;
     }
-    const recurring=blank();
-    let total=0;
+    for(const t of state.transactions){
+      const start=t.date.slice(0,7);
+      event(start,t,1,t.recurring);
+      if(t.recurring){
+        if(t.installmentLimit){const endIndex=monthIndex(start)+t.installmentLimit;if(endIndex<=monthIndex(last))event(addMonths(start,t.installmentLimit),t,-1,true);}
+        for(const m of (t.skippedMonths||[])){
+          const n=installmentNumber(t,m);
+          if(n>=1&&(!t.installmentLimit||n<=t.installmentLimit))event(m,t,-1,false);
+        }
+      }
+    }
+    const recurring=blank();let total=0;
     for(let month=first;;month=addMonths(month,1)){
-      const group=groups.get(month), one=group?.regular||blank();
+      const group=groups.get(month),one=group?.regular||blank();
       if(group)for(const key of Object.keys(recurring))recurring[key]+=group.recurring[key];
       const income=recurring.income+one.income,salary=recurring.salary+one.salary;
       total+=income-recurring.fixed-one.fixed-income*(recurring.incomePercent+one.incomePercent)-salary*(recurring.salaryPercent+one.salaryPercent);
@@ -535,6 +561,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     const reserved=(state.cofrinhos||[]).reduce((sum,j)=>sum+j.cents/100,0);
     return {total,reserved,free:total-reserved,first,last};
   }
+  function totalBalanceData(){return accumulatedThrough();}
   function effectivePlan() {return state.plans[selectedMonth]||{expenseLimit:null,savingsGoal:null}}
   function updateMonth(amount) {
     const next=addMonths(selectedMonth,amount);
@@ -658,7 +685,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
   function emptyHTML(title,subtitle,withButton=false){return `<div class="empty-state"><div class="empty-icon">${icon('wallet')}</div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(subtitle)}</p>${withButton?`<button class="btn btn-primary" data-add="income">${icon('plus')} Adicionar entrada</button>`:''}</div>`}
   function transactionHTML(t,actions=false) {
     const ci=catInfo(t.kind,t.category);
-    const recurrence=t.recurring?`<span class="tag-recurring" title="Lançamento mensal recorrente">${icon('repeat')} Mensal</span>`:'';
+    const recurrence=t.recurring?`<span class="tag-recurring" title="Lançamento mensal recorrente">${icon('repeat')} ${t.installmentLimit?'Parcela '+installmentNumber(t,t.dateOnMonth.slice(0,7))+'/'+t.installmentLimit:'Mensal'}</span>`:t.seriesId?'<span class="tag-recurring" title="Parcela personalizada">Parcela avulsa</span>':'';
     const sub=t.amountType==='percent'?`<div class="transaction-sub">${formatPercent(t.value)} ${t.percentBase==='salary'?'do salário':'das entradas'}</div>`:'';
     const date=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'}).format(makeMonthDate(t.dateOnMonth.slice(0,7),Number(t.dateOnMonth.slice(-2))));
     return `<div class="transaction-row"><div class="transaction-icon" aria-hidden="true" style="background:${ci.color}22">${escapeHtml(ci.emoji)}</div><div class="transaction-detail"><div class="transaction-name" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</div><div class="transaction-meta"><span>${escapeHtml(t.category)}</span><span>•</span><span>${date}</span>${recurrence}</div></div><div><div class="transaction-amount ${t.kind==='expense'?'negative':'positive'}">${t.kind==='expense'?'−':'+'} ${formatMoney(t.calculated)}</div>${sub}</div>${actions?`<div class="transaction-actions"><button class="mini-action" data-action="duplicate" data-id="${escapeHtml(t.id)}" title="Duplicar" aria-label="Duplicar ${escapeHtml(t.title)}">${icon('copy')}</button><button class="mini-action" data-action="edit" data-id="${escapeHtml(t.id)}" title="Editar" aria-label="Editar ${escapeHtml(t.title)}">${icon('edit')}</button><button class="mini-action remove" data-action="delete" data-id="${escapeHtml(t.id)}" title="Excluir" aria-label="Excluir ${escapeHtml(t.title)}">${icon('trash')}</button></div>`:''}</div>`;
@@ -890,6 +917,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     if(id&&!t){notify('Lançamento não encontrado.',true);return}
     previousFocus=document.activeElement;
     editingId=t&&!duplicate?t.id:null;
+    editingMonth=selectedMonth;
     $('#modal-title').textContent=t&&!duplicate?'Editar lançamento':(duplicate?'Duplicar lançamento':'Novo lançamento');
     $('#save-transaction').textContent=t&&!duplicate?'Salvar alterações':'Salvar lançamento';
     $('#transaction-form').reset();
@@ -897,6 +925,10 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     $('#tx-date').value=(t&&!duplicate)?t.date:dateForMonth();
     $('#tx-amount').value=t?inputNumber(t.value):'';
     $('#tx-recurring').checked=t?.recurring||false;
+    $('#tx-limit').value=t?.installmentLimit||'';
+    $('#tx-scope-wrap').classList.toggle('hidden',!(editingId&&t?.recurring));
+    $('#tx-scope').value='one';
+    updateRecurringFields(true);
     $('#tx-percent-base').value=t?.percentBase||'income';
     formMode=t?.amountType||'fixed';
     updateKind(t?.kind||kind,t?.category);
@@ -907,8 +939,25 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
   function closeModal() {
     $('#modal-backdrop').classList.add('hidden');
     document.body.style.overflow='';
-    editingId=null;
+    editingId=null;editingMonth=null;
     if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus();
+  }
+  function singleOccurrenceEdit(){return Boolean(editingId&&state.transactions.find(t=>t.id===editingId)?.recurring&&$('#tx-scope').value==='one');}
+  function updateRecurringFields(resetDate=false){
+    const original=state.transactions.find(t=>t.id===editingId),single=singleOccurrenceEdit();
+    const date=$('#tx-date');
+    $('#tx-recurring-wrap').classList.toggle('hidden',single);
+    $('#tx-limit-wrap').classList.toggle('hidden',single||!$('#tx-recurring').checked);
+    date.removeAttribute('min');date.removeAttribute('max');
+    if(single){
+      date.min=editingMonth+'-01';date.max=occurrenceDate({...original,date:original.date.slice(0,7)+'-31'},editingMonth);
+      if(resetDate)date.value=occurrenceDate(original,editingMonth);
+    }else if(resetDate&&original?.recurring)date.value=original.date;
+    const limit=Number($('#tx-limit').value);
+    const start=date.value.slice(0,7);
+    const end=validMonth(start)&&Number.isInteger(limit)&&limit>=1&&limit<=1200?addMonths(start,limit-1):null;
+    $('#tx-limit-hint').textContent=end&&validMonth(end)?'Última parcela: '+monthLabel(end)+'. A primeira parcela conta no total.':'Deixe em branco para repetir indefinidamente. A primeira parcela conta no total.';
+    updatePercentPreview();
   }
   function updatePercentPreview() {
     const el=$('#percent-preview');
@@ -933,33 +982,48 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     if(!Number.isFinite(amount)||amount<=0){notify('Informe um valor maior que zero.',true);$('#tx-amount').focus();return}
     if(formMode==='percent'&&amount>100000){notify('A porcentagem informada é muito alta.',true);return}
     const old=state.transactions.find(t=>t.id===editingId);
+    const single=singleOccurrenceEdit();
+    if(single&&(!old||!matchesMonth(old,editingMonth)||date.slice(0,7)!==editingMonth)){notify('Escolha uma data dentro do mês da parcela.',true);return;}
+    const recurring=!single&&$('#tx-recurring').checked;
+    const rawLimit=String($('#tx-limit').value).trim(),limit=Number(rawLimit);
+    if(recurring&&($('#tx-limit').validity.badInput||(rawLimit&&(!Number.isInteger(limit)||limit<1||limit>1200||monthIndex(date.slice(0,7))+limit-1>monthIndex('9999-12'))))){notify('Informe de 1 a 1200 parcelas dentro do período válido.',true);return;}
     const tx={
-      id:old?.id||generateId(),kind:formKind,title:title.slice(0,100),category:$('#tx-category').value,
+      id:single?generateId():old?.id||generateId(),kind:formKind,title:title.slice(0,100),category:$('#tx-category').value,
       amountType:formMode,value:Math.round(amount*10000)/10000,
       percentBase:$('#tx-percent-base').value,
-      date,recurring:$('#tx-recurring').checked,createdAt:old?.createdAt||new Date().toISOString()
+      date,recurring,createdAt:old?.createdAt||new Date().toISOString(),
+      ...(recurring&&rawLimit?{installmentLimit:limit}:{}),
+      ...(recurring&&old?.skippedMonths?.length?{skippedMonths:old.skippedMonths}:{}),
+      ...(single?{seriesId:old.id}:(!recurring&&old?.seriesId?{seriesId:old.seriesId}:{}))
     };
     if(!hasCategory(tx.kind,tx.category)){notify('Selecione uma categoria válida.',true);return}
     const oldState=state.transactions.slice();
-    if(old)state.transactions=state.transactions.map(t=>t.id===old.id?tx:t);
+    if(single){state.transactions=state.transactions.map(t=>t.id===old.id?skipOccurrence(t,editingMonth):t);state.transactions.push(tx);}
+    else if(old)state.transactions=state.transactions.map(t=>t.id===old.id?tx:t);
     else state.transactions.push(tx);
     if(!persist()){state.transactions=oldState;return;}
     closeModal();render();notify(old?'Lançamento atualizado!':'Lançamento adicionado!');
   }
-  function deleteTransaction(id) {
-    const idx=state.transactions.findIndex(t=>t.id===id);
-    if(idx<0)return;
-    const tx=state.transactions[idx];
-    if(tx.recurring&&!confirm(`Excluir "${tx.title}" de todos os meses? Esse lançamento é recorrente.`))return;
+  function skipOccurrence(t,month){return {...t,skippedMonths:[...new Set([...(t.skippedMonths||[]),month])].sort()};}
+  function closeRecurringDelete(){pendingRecurringDelete=null;$('#delete-recurring-modal').classList.add('hidden');}
+  function deleteTransaction(id,scope=null,month=selectedMonth) {
+    const tx=state.transactions.find(t=>t.id===id);
+    if(!tx)return;
+    if(tx.recurring&&!scope){
+      pendingRecurringDelete={id,month};
+      $('#delete-recurring-note').textContent='“'+tx.title+'” · '+monthLabel(month)+'. Excluir toda a série também remove as parcelas personalizadas vinculadas.';
+      $('#delete-recurring-modal').classList.remove('hidden');return;
+    }
+    if(scope==='one'&&!matchesMonth(tx,month)){notify('Parcela não encontrada.',true);return;}
     const prior=state.transactions;
-    state.transactions=prior.filter(t=>t.id!==id);
+    const removed=scope==='one'?[]:prior.filter(t=>t.id===id||(scope==='all'&&t.seriesId===id));
+    state.transactions=scope==='one'?prior.map(t=>t.id===id?skipOccurrence(t,month):t):prior.filter(t=>!removed.includes(t));
     if(!persist()){state.transactions=prior;return}
     render();
-    notify('Lançamento excluído.',false,{label:'Desfazer',run:()=>{
-      const list=state.transactions.slice();
-      list.splice(Math.min(idx,list.length),0,tx);
+    notify(scope==='one'?'Parcela deste mês excluída.':'Lançamento excluído.',false,{label:'Desfazer',run:()=>{
       const before=state.transactions;
-      state.transactions=list;
+      if(scope==='one')state.transactions=before.map(t=>t.id===id?{...t,skippedMonths:(t.skippedMonths||[]).filter(m=>m!==month)}:t);
+      else state.transactions=[...before,...removed.filter(t=>!before.some(x=>x.id===t.id))];
       if(!persist()){state.transactions=before;return}
       render();notify('Lançamento restaurado.');
     }});
@@ -1286,7 +1350,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     const lines=[['Data','Tipo','Descrição','Categoria','Valor (R$)','Cálculo','Recorrente']];
     d.rows.slice().sort((a,b)=>a.dateOnMonth.localeCompare(b.dateOnMonth)).forEach(t=>{
       const [y,m,day]=t.dateOnMonth.split('-');
-      lines.push([`${day}/${m}/${y}`,t.kind==='income'?'Entrada':'Saída',safe(t.title),safe(t.category),t.calculated.toFixed(2).replace('.',','),t.amountType==='percent'?`${decimal.format(t.value)}% ${t.percentBase==='salary'?'do salário':'das entradas'}`:'Valor fixo',t.recurring?'Sim':'Não']);
+      lines.push([`${day}/${m}/${y}`,t.kind==='income'?'Entrada':'Saída',safe(t.title),safe(t.category),t.calculated.toFixed(2).replace('.',','),t.amountType==='percent'?`${decimal.format(t.value)}% ${t.percentBase==='salary'?'do salário':'das entradas'}`:'Valor fixo',t.recurring?(t.installmentLimit?'Parcela '+installmentNumber(t,t.dateOnMonth.slice(0,7))+'/'+t.installmentLimit:'Sim'):t.seriesId?'Parcela avulsa':'Não']);
     });
     const blob=new Blob(['\uFEFF'+lines.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
     const url=URL.createObjectURL(blob);
@@ -1340,13 +1404,10 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
   }
 
   // Cofrinhos: centavos inteiros evitam erros de arredondamento.
-  let jarMoveId=null,jarMoveKind='add';
+  let jarMoveId=null,jarMoveKind='add',jarMoveMonth=null;
   const jarMoney=c=>formatMoney(c/100);
   function jarAvailable(){
-    const first=[...state.transactions.map(t=>t.date.slice(0,7)),selectedMonth].sort()[0];
-    let balance=0, month=first;
-    for(let i=0;i<600 && month<=selectedMonth;i++,month=addMonths(month,1))balance+=monthData(month).balance;
-    return balance-(state.cofrinhos||[]).reduce((sum,j)=>sum+j.cents/100,0);
+    return accumulatedThrough(selectedMonth).free;
   }
   function renderJars(){
     const jars=state.cofrinhos||[];
@@ -1372,7 +1433,30 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     if(!persist()){state.cofrinhos=JSON.parse(before);return false;}
     render();return true;
   }
+  function jarPercentAmount(percent,base,month){
+    if(!Number.isFinite(percent)||percent<=0||percent>100)throw new Error('Informe uma porcentagem maior que 0 e até 100%.');
+    const data=monthData(month),amount=base==='salary'?data.salary:data.income;
+    return Math.round(amount*percent);
+  }
+  function updateJarMovePreview(){
+    const percent=jarMoveKind==='add'&&$('#jar-move-mode').value==='percent';
+    $('#jar-percent-wrap').classList.toggle('hidden',!percent);
+    $('#jar-percent-preview').classList.toggle('hidden',!percent);
+    $('#jar-move-label').textContent=percent?'Porcentagem (%)':'Valor (R$)';
+    $('#jar-move-amount').placeholder=percent?'Ex.: 10':'0,00';
+    if(percent){
+      const base=$('#jar-percent-base').value,month=jarMoveMonth||selectedMonth,d=monthData(month),value=base==='salary'?d.salary:d.income;
+      const pct=parseNumber($('#jar-move-amount').value);
+      let cents=0;try{cents=jarPercentAmount(pct,base,month)}catch{}
+      const available=accumulatedThrough(month).free;
+      $('#jar-percent-preview').textContent=monthLabel(month)+' · Base: '+formatMoney(value)+' · Valor a reservar: '+jarMoney(cents)+' · Saldo livre: '+formatMoney(available)+'. Reserva única após confirmar.';
+      $('#jar-percent-preview').classList.toggle('warning',value<=0||cents/100>available+0.005);
+    }
+  }
   function bindJars(){
+    $('#jar-move-mode').addEventListener('change',()=>{$('#jar-move-amount').value='';updateJarMovePreview()});
+    $('#jar-percent-base').addEventListener('change',updateJarMovePreview);
+    $('#jar-move-amount').addEventListener('input',updateJarMovePreview);
     $('#new-jar').addEventListener('click',()=>jarOpen());
     $('#jar-close').addEventListener('click',()=>$('#jar-modal').classList.add('hidden'));
     $('#jar-move-close').addEventListener('click',()=>$('#jar-move-modal').classList.add('hidden'));
@@ -1394,18 +1478,18 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
         if(j.cents>0){notify('Retire todo o valor reservado antes de excluir.',true);return}
         if(confirm('Excluir o cofrinho '+j.name+'?'))jarSaveChange(()=>state.cofrinhos=state.cofrinhos.filter(x=>x.id!==j.id));return;
       }
-      jarMoveId=j.id;jarMoveKind=action;
+      jarMoveId=j.id;jarMoveKind=action;jarMoveMonth=selectedMonth;
       $('#jar-move-title').textContent=action==='add'?'Reservar em '+j.name:'Retirar de '+j.name;
-      $('#jar-move-amount').value='';$('#jar-move-modal').classList.remove('hidden');
+      $('#jar-move-form').reset();$('#jar-mode-wrap').classList.toggle('hidden',action!=='add');updateJarMovePreview();$('#jar-move-modal').classList.remove('hidden');
     });
     $('#jar-move-form').addEventListener('submit',e=>{
       e.preventDefault();
       try{
-        const cents=jarCents($('#jar-move-amount').value);
+        const cents=jarMoveKind==='add'&&$('#jar-move-mode').value==='percent'?jarPercentAmount(parseNumber($('#jar-move-amount').value),$('#jar-percent-base').value,jarMoveMonth):jarCents($('#jar-move-amount').value);
         if(cents<=0)throw new Error('Informe um valor maior que zero.');
         const j=state.cofrinhos.find(x=>x.id===jarMoveId);if(!j)throw new Error('Cofrinho não encontrado.');
         if(jarMoveKind==='withdraw'&&cents>j.cents)throw new Error('Valor maior que o saldo reservado.');
-        if(jarMoveKind==='add'&&cents/100>jarAvailable()+0.005)throw new Error('Saldo livre insuficiente. Confira seus lançamentos.');
+        if(jarMoveKind==='add'&&cents/100>accumulatedThrough(jarMoveMonth).free+0.005)throw new Error('Saldo livre insuficiente. Confira seus lançamentos.');
         if(jarSaveChange(()=>j.cents+=jarMoveKind==='add'?cents:-cents)){$('#jar-move-modal').classList.add('hidden');notify('Reserva atualizada.');}
       }catch(err){notify(err.message,true)}
     });
@@ -1453,7 +1537,14 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     $$('.kind-btn').forEach(btn=>btn.addEventListener('click',()=>updateKind(btn.dataset.kind)));
     $$('.amount-btn').forEach(btn=>btn.addEventListener('click',()=>updateAmountMode(btn.dataset.mode)));
     $('#tx-amount').addEventListener('input',updatePercentPreview);
-    $('#tx-date').addEventListener('change',updatePercentPreview);
+    $('#tx-date').addEventListener('change',()=>updateRecurringFields());
+    $('#tx-scope').addEventListener('change',()=>updateRecurringFields(true));
+    $('#tx-recurring').addEventListener('change',()=>updateRecurringFields());
+    $('#tx-limit').addEventListener('input',()=>updateRecurringFields());
+    for(const id of ['delete-recurring-close','delete-recurring-cancel'])$('#'+id).addEventListener('click',closeRecurringDelete);
+    $('#delete-recurring-modal').addEventListener('click',e=>{if(e.target.id==='delete-recurring-modal')closeRecurringDelete()});
+    for(const scope of ['one','all'])$('#delete-recurring-'+scope).addEventListener('click',()=>{const target=pendingRecurringDelete;closeRecurringDelete();if(target)deleteTransaction(target.id,scope,target.month)});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pendingRecurringDelete)closeRecurringDelete()});
     $('#tx-percent-base').addEventListener('change',updatePercentPreview);
     $('#transaction-form').addEventListener('submit',saveTransaction);
     $('#plan-form').addEventListener('submit',savePlan);
