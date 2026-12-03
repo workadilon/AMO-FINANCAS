@@ -73,15 +73,15 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
 .total-balance-card .balance-head{color:#dcf5ed;flex-wrap:wrap}.total-balance-card .balance-amount{margin-top:12px}.total-balance-note{font-size:11px;line-height:1.5;color:#d1eee4;margin:8px 0 0}
 .total-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.total-breakdown-item{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);padding:14px;border-radius:12px;min-width:0}.total-breakdown-item .summary-title{color:#d1eee4}.total-breakdown-item .summary-number{color:white;font-size:clamp(17px,2vw,24px);letter-spacing:-.5px}
 @media(max-width:720px){.overview-sync{margin-bottom:12px;gap:8px}.overview-sync-actions{width:100%}.overview-sync-actions .btn{flex:1;padding:0 10px}.total-balance-card{grid-template-columns:1fr;padding:20px;gap:16px;margin-bottom:12px}.total-balance-card .balance-amount{font-size:32px}.total-breakdown-item{padding:12px}.total-breakdown-item .summary-number{font-size:18px}}
-/* V8: início com um único saldo e relatórios separados. */
-.home-estimate{min-height:200px;margin-bottom:16px}.home-estimate .balance-head{flex-wrap:wrap}.home-estimate .balance-bottom{line-height:1.6;gap:12px}.home-estimate .balance-chip{white-space:nowrap}.home-report-link{width:100%;justify-content:space-between;height:48px}.home-report-link svg:last-child{margin-left:auto}
-@media(max-width:720px){.bottom-nav{padding-left:2px;padding-right:2px}.bottom-link{min-width:0;font-size:9px;padding:3px 0;letter-spacing:-.25px}.bottom-link svg{width:20px;height:20px}.home-estimate{min-height:180px}.home-estimate .balance-chip{font-size:10px}.home-report-link{margin-top:2px}}
-@media(max-width:360px){.bottom-link{font-size:8px;letter-spacing:-.35px}}
+/* V8: início simplificado e relatórios. */
+.home-estimate{min-height:190px;margin-bottom:18px}.home-estimate .balance-head{flex-wrap:wrap}.home-estimate .balance-bottom{margin-top:10px}.home-report-link{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;color:#fff;font:inherit;font-weight:700;padding:9px 13px;margin-top:14px;cursor:pointer}.home-report-link .ic{width:16px;height:16px}.report-estimate{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}.report-estimate .jar-hint{max-width:360px;margin:0}.jar-balance-option{margin:0 0 16px}.jar-balance-status{display:inline-block;font-size:11px;font-weight:700;background:#e7f7f0;color:#177b63;padding:5px 9px;border-radius:8px;margin:8px 0}.jar-balance-status.excluded{background:#edf1f5;color:#526575}.month-picker button:disabled{opacity:.3;cursor:default}.total-breakdown{min-width:0}.total-breakdown-item{min-width:0;overflow-wrap:anywhere}.total-breakdown-item .summary-number{font-size:clamp(16px,2vw,23px)}
+@media(max-width:720px){.bottom-link{flex:1 1 0;min-width:0;padding:3px 1px;font-size:clamp(8px,2.3vw,10px);white-space:nowrap;letter-spacing:-.15px}.report-estimate{align-items:flex-start;flex-direction:column;gap:5px}.home-estimate{min-height:0}.total-breakdown-item .summary-number{font-size:clamp(15px,4.4vw,22px)}}
+@media(max-width:440px){.topbar{padding:0 10px;gap:8px}.mobile-brand{font-size:16px;gap:5px;white-space:nowrap}.mobile-brand .brand-mark.small{width:26px;height:26px;flex-shrink:0}.month-label{min-width:0;width:108px;white-space:nowrap}.topbar-right{min-width:0}.month-picker .icon-btn{width:25px;flex-shrink:0}.privacy-btn{flex-shrink:0}.calendar-mini{display:none}}
+@media(max-width:360px){.mobile-brand .brand-mark.small{display:none}.month-label{width:96px}.month-picker .icon-btn{width:23px}.topbar{gap:5px}}
   </style>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-report" viewBox="0 0 24 24"><path d="M3 3v18h18M7 17v-5m5 5V7m5 10v-8"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-cofre" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" /><path d="M2 9v1c0 1.1.9 2 2 2h1" /><path d="M16 11h.01" /></symbol>
     <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
@@ -112,6 +112,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15v-4M13 15V7M18 15V4"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6V3Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
   </svg>
 
@@ -126,7 +127,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
         <button class="nav-link active" data-nav="overview"><svg class="ic"><use href="#i-grid"></use></svg> Visão geral</button>
         <button class="nav-link" data-nav="transactions"><svg class="ic"><use href="#i-receipt"></use></svg> Lançamentos</button>
         <button class="nav-link" data-nav="cofrinhos"><svg class="ic"><use href="#i-cofre"></use></svg> Cofrinhos</button>
-        <button class="nav-link" data-nav="reports"><svg class="ic"><use href="#i-report"></use></svg> Relatórios</button>
+        <button class="nav-link" data-nav="reports"><svg class="ic"><use href="#i-chart"></use></svg> Relatórios</button>
         <button class="nav-link" data-nav="planning"><svg class="ic"><use href="#i-target"></use></svg> Planejamento</button>
         <button class="nav-link" data-nav="settings"><svg class="ic"><use href="#i-settings"></use></svg> Ajustes</button>
       </nav>
@@ -140,7 +141,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark small"><svg class="ic"><use href="#i-trending"></use></svg></span><b>AMO<span>Finanças</span></b></div>
         <div class="topbar-right">
-          <div class="month-picker hidden" id="month-picker" aria-label="Mês selecionado">
+          <div class="month-picker" aria-label="Mês selecionado">
             <button id="month-prev" class="icon-btn" aria-label="Mês anterior" title="Mês anterior"><svg class="ic"><use href="#i-chevron-left"></use></svg></button>
             <button id="month-current" class="month-label" title="Voltar ao mês atual"><svg class="ic calendar-mini"><use href="#i-calendar"></use></svg><span id="month-display"></span></button>
             <button id="month-next" class="icon-btn" aria-label="Próximo mês" title="Próximo mês"><svg class="ic"><use href="#i-chevron-right"></use></svg></button>
@@ -164,40 +165,43 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
             </div>
           </div>
           <article class="balance-card home-estimate" aria-labelledby="home-estimate-title">
-            <div class="balance-head"><span class="balance-symbol"><svg class="ic"><use href="#i-wallet"></use></svg></span><span id="home-estimate-title">Saldo estimado</span><span class="balance-chip" id="home-estimate-month"></span></div>
-            <div class="balance-amount" id="home-estimate-value">R$ 0,00</div>
-            <div class="balance-bottom"><span>Entradas do mês − saídas do mês − total guardado nos cofrinhos</span><span class="balance-decoration"><svg class="ic"><use href="#i-trending"></use></svg></span></div>
+            <div class="balance-head"><span class="balance-symbol"><svg class="ic"><use href="#i-wallet"></use></svg></span><span id="home-estimate-title">Saldo estimado</span><span class="balance-chip" id="home-estimate-month">Mês atual</span></div>
+            <div class="balance-amount" id="home-estimated-value">R$ 0,00</div>
+            <div class="balance-bottom"><span>Entradas − saídas − cofres marcados</span></div>
+            <button class="home-report-link" type="button" data-nav="reports">Ver relatórios <svg class="ic"><use href="#i-chevron-right"></use></svg></button>
           </article>
-          <button type="button" id="open-reports" class="btn btn-outline home-report-link"><svg class="ic"><use href="#i-report"></use></svg> Ver relatórios <svg class="ic"><use href="#i-chevron-right"></use></svg></button>
+          <article class="surface recent-card"><div class="surface-head"><div><h2>Últimos lançamentos</h2><p>Movimentações do mês atual</p></div><button id="see-all" class="text-link">Ver todos <svg class="ic"><use href="#i-chevron-right"></use></svg></button></div><div id="recent-list"></div></article>
         </section>
 
         <section class="screen hidden" id="screen-reports" data-screen="reports">
-          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> ANÁLISE FINANCEIRA</div><h1>Meus <span>relatórios.</span></h1><p>Consulte os saldos acumulados, as entradas, as despesas e a evolução financeira por mês.</p></div></div>
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> ANÁLISE FINANCEIRA</div><h1>Seus <span>relatórios.</span></h1><p>Consulte saldos, entradas, despesas, reservas e evolução mensal.</p></div></div>
           <article class="total-balance-card" aria-labelledby="total-balance-title">
             <div><div class="balance-head"><span class="balance-symbol"><svg class="ic"><use href="#i-wallet"></use></svg></span><span id="total-balance-title">Saldo total acumulado</span><span class="balance-chip">Todos os meses</span></div>
               <div id="total-balance-value" class="balance-amount">R$ 0,00</div>
               <p class="total-balance-note" id="total-balance-period">Inclui os valores guardados em cofrinhos.</p>
             </div>
             <div class="total-breakdown">
-              <div class="total-breakdown-item"><div class="summary-title">Saldo livre</div><div class="summary-number" id="total-free-value">R$ 0,00</div></div>
-              <div class="total-breakdown-item"><div class="summary-title">Guardado em cofrinhos</div><div class="summary-number" id="total-jars-value">R$ 0,00</div></div>
+              <div class="total-breakdown-item"><div class="summary-title">Saldo após cofres marcados</div><div class="summary-number" id="total-free-value">R$ 0,00</div></div>
+              <div class="total-breakdown-item"><div class="summary-title">Total em todos os cofres</div><div class="summary-number" id="total-jars-value">R$ 0,00</div></div>
+              <div class="total-breakdown-item"><div class="summary-title">Cofres deduzidos do saldo</div><div class="summary-number" id="total-included-value">R$ 0,00</div></div>
+              <div class="total-breakdown-item"><div class="summary-title">Cofres não deduzidos</div><div class="summary-number" id="total-excluded-value">R$ 0,00</div></div>
             </div>
           </article>
           <div class="summary-grid">
             <article class="balance-card">
-              <div class="balance-head"><span class="balance-symbol"><svg class="ic"><use href="#i-wallet"></use></svg></span><span>Saldo antes das reservas</span><span class="balance-chip" id="balance-chip">Mês selecionado</span></div>
+              <div class="balance-head"><span class="balance-symbol"><svg class="ic"><use href="#i-wallet"></use></svg></span><span>Saldo antes dos cofres</span><span class="balance-chip" id="balance-chip">Mês selecionado</span></div>
               <div class="balance-amount" id="balance-value">R$ 0,00</div>
-              <div class="balance-bottom"><span id="balance-caption">Após todas as deduções</span><span class="balance-decoration"><svg class="ic"><use href="#i-trending"></use></svg></span></div>
+              <div class="balance-bottom"><span id="balance-caption">Entradas menos saídas</span><span class="balance-decoration"><svg class="ic"><use href="#i-trending"></use></svg></span></div>
             </article>
             <article class="summary-card"><div class="summary-icon in"><svg class="ic"><use href="#i-arrow-down-left"></use></svg></div><div class="summary-title">Total de entradas</div><div class="summary-number" id="income-value">R$ 0,00</div><div class="summary-caption" id="income-caption">0 lançamentos</div></article>
             <article class="summary-card"><div class="summary-icon out"><svg class="ic"><use href="#i-arrow-up-right"></use></svg></div><div class="summary-title">Total de saídas</div><div class="summary-number" id="expense-value">R$ 0,00</div><div class="summary-caption" id="expense-caption">0 lançamentos</div></article>
           </div>
+          <article class="surface report-estimate"><div><div class="summary-title">Saldo estimado do mês selecionado</div><div class="summary-number" id="report-estimated-value">R$ 0,00</div></div><p class="jar-hint">Entradas menos saídas e o valor atual dos cofres marcados para dedução.</p></article>
           <div class="insight-strip" id="insight-strip" role="status"></div>
           <div class="dashboard-grid">
             <article class="surface history-card"><div class="surface-head"><div><h2>Fluxo dos últimos 6 meses</h2><p>Entradas e saídas ao longo do tempo</p></div><div class="chart-legend"><span><i class="legend-dot legend-income"></i> Entradas</span><span><i class="legend-dot legend-expense"></i> Saídas</span></div></div><div id="history-chart" class="history-chart"></div></article>
-            <article class="surface categories-card"><div class="surface-head"><div><h2>Onde você gastou</h2><p>Despesas por categoria neste mês</p></div></div><div id="category-chart" class="categories-chart"></div></article>
+            <article class="surface categories-card"><div class="surface-head"><div><h2>Onde você gastou</h2><p>Despesas por categoria no mês selecionado</p></div></div><div id="category-chart" class="categories-chart"></div></article>
           </div>
-          <article class="surface recent-card"><div class="surface-head"><div><h2>Últimos lançamentos</h2><p>Movimentações do mês selecionado</p></div><button id="see-all" class="text-link">Ver todos <svg class="ic"><use href="#i-chevron-right"></use></svg></button></div><div id="recent-list"></div></article>
         </section>
 
         <section class="screen hidden" id="screen-transactions" data-screen="transactions">
@@ -209,11 +213,11 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
 
 <section class="screen hidden" id="screen-cofrinhos" data-screen="cofrinhos">
   <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> RESERVAS FINANCEIRAS</div><h1>Meus <span>cofrinhos.</span></h1><p>Separe dinheiro para seus objetivos sem registrar uma nova despesa.</p></div><button type="button" class="btn btn-primary" id="new-jar">+ Novo cofrinho</button></div>
-  <div class="summary-grid jar-summary"><article class="surface"><div class="summary-title">Total reservado</div><div class="summary-number" id="jars-total">R$ 0,00</div></article><article class="surface"><div class="summary-title">Cofrinhos ativos</div><div class="summary-number" id="jars-count">0</div></article><article class="surface"><div class="summary-title">Saldo livre estimado</div><div class="summary-number" id="jars-free">R$ 0,00</div><p class="jar-hint">Saldo acumulado até o mês selecionado, menos reservas.</p></article></div>
+  <div class="summary-grid jar-summary"><article class="surface"><div class="summary-title">Total reservado</div><div class="summary-number" id="jars-total">R$ 0,00</div></article><article class="surface"><div class="summary-title">Cofrinhos ativos</div><div class="summary-number" id="jars-count">0</div></article><article class="surface"><div class="summary-title">Disponível para reservar</div><div class="summary-number" id="jars-free">R$ 0,00</div><p class="jar-hint">Saldo acumulado até o mês selecionado, menos todos os cofres (inclusive os não deduzidos do saldo estimado).</p></article></div>
   <div id="jars-list" class="jars-grid"></div>
-  <p class="jar-hint">Reservar ou retirar dinheiro é uma transferência interna: não altera entradas ou despesas. O saldo livre é uma estimativa baseada nos lançamentos cadastrados.</p>
+  <p class="jar-hint">Reservar ou retirar dinheiro é uma transferência interna: não altera entradas ou despesas. O saldo estimado desconta somente os cofres marcados. Para novas reservas, todos os valores guardados são considerados, evitando reservar o mesmo dinheiro duas vezes.</p>
 </section>
-<div id="jar-modal" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="jar-modal-title"><div class="modal-header"><h2 id="jar-modal-title">Novo cofrinho</h2><button type="button" class="icon-btn close-modal" id="jar-close" aria-label="Fechar">✕</button></div><form id="jar-form"><input id="jar-id" type="hidden"><label class="field-label" for="jar-name">Nome do cofrinho</label><input class="field" id="jar-name" required maxlength="60" placeholder="Ex.: Reserva de emergência"><label class="field-label" for="jar-goal">Meta (R$) — opcional</label><input class="field" id="jar-goal" inputmode="decimal" placeholder="Ex.: 5.000,00"><button class="btn btn-primary" type="submit">Salvar cofrinho</button></form></div></div>
+<div id="jar-modal" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="jar-modal-title"><div class="modal-header"><h2 id="jar-modal-title">Novo cofrinho</h2><button type="button" class="icon-btn close-modal" id="jar-close" aria-label="Fechar">✕</button></div><form id="jar-form"><input id="jar-id" type="hidden"><label class="field-label" for="jar-name">Nome do cofrinho</label><input class="field" id="jar-name" required maxlength="60" placeholder="Ex.: Reserva de emergência"><label class="field-label" for="jar-goal">Meta (R$) — opcional</label><input class="field" id="jar-goal" inputmode="decimal" placeholder="Ex.: 5.000,00"><label class="checkbox-row jar-balance-option"><input type="checkbox" id="jar-include-balance" checked><span class="custom-checkbox"><svg class="ic"><use href="#i-check"></use></svg></span><span><strong>Descontar este cofre do saldo estimado</strong><small>Desmarque para manter o valor guardado fora da dedução. A reserva continua existindo.</small></span></label><button class="btn btn-primary" type="submit">Salvar cofrinho</button></form></div></div>
 <div id="jar-move-modal" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="jar-move-title"><div class="modal-header"><h2 id="jar-move-title">Reservar valor</h2><button type="button" class="icon-btn close-modal" id="jar-move-close" aria-label="Fechar">✕</button></div><form id="jar-move-form"><div id="jar-mode-wrap"><label class="field-label" for="jar-move-mode">Tipo de reserva</label><select class="field" id="jar-move-mode"><option value="fixed">Valor em reais (R$)</option><option value="percent">Porcentagem (%)</option></select></div><div id="jar-percent-wrap" class="hidden"><label class="field-label" for="jar-percent-base">Calcular sobre</label><select class="field" id="jar-percent-base"><option value="income">Todas as entradas do mês</option><option value="salary">Somente salários do mês</option></select></div><label class="field-label" for="jar-move-amount" id="jar-move-label">Valor (R$)</label><input class="field" id="jar-move-amount" required inputmode="decimal" placeholder="0,00"><p class="percent-preview hidden" id="jar-percent-preview" aria-live="polite"></p><button type="submit" class="btn btn-primary">Confirmar</button></form></div></div>
         <section class="screen hidden" id="screen-planning" data-screen="planning">
           <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> PLANEJE MELHOR</div><h1>Metas e <span>limites.</span></h1><p>Defina seus objetivos para o mês selecionado.</p></div></div>
@@ -280,7 +284,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     </div>
   </div>
 
-  <nav class="bottom-nav" aria-label="Navegação do aplicativo"><button class="bottom-link active" data-nav="overview"><svg class="ic"><use href="#i-grid"></use></svg><span>Início</span></button><button class="bottom-link" data-nav="transactions"><svg class="ic"><use href="#i-receipt"></use></svg><span>Lançamentos</span></button><button class="bottom-link" data-nav="cofrinhos"><svg class="ic"><use href="#i-cofre"></use></svg><span>Cofrinhos</span></button><button class="bottom-link" data-nav="reports"><svg class="ic"><use href="#i-report"></use></svg><span>Relatórios</span></button><button class="bottom-link" data-nav="planning"><svg class="ic"><use href="#i-target"></use></svg><span>Metas</span></button><button class="bottom-link" data-nav="settings"><svg class="ic"><use href="#i-settings"></use></svg><span>Ajustes</span></button></nav>
+  <nav class="bottom-nav" aria-label="Navegação do aplicativo"><button class="bottom-link active" data-nav="overview"><svg class="ic"><use href="#i-grid"></use></svg><span>Início</span></button><button class="bottom-link" data-nav="transactions"><svg class="ic"><use href="#i-receipt"></use></svg><span>Lançamentos</span></button><button class="bottom-link" data-nav="cofrinhos"><svg class="ic"><use href="#i-cofre"></use></svg><span>Cofrinhos</span></button><button class="bottom-link" data-nav="reports"><svg class="ic"><use href="#i-chart"></use></svg><span>Relatórios</span></button><button class="bottom-link" data-nav="planning"><svg class="ic"><use href="#i-target"></use></svg><span>Metas</span></button><button class="bottom-link" data-nav="settings"><svg class="ic"><use href="#i-settings"></use></svg><span>Ajustes</span></button></nav>
   <button id="mobile-fab" class="mobile-fab" aria-label="Adicionar lançamento" title="Adicionar lançamento"><svg class="ic"><use href="#i-plus"></use></svg></button>
 
   <div id="modal-backdrop" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><div class="eyebrow">MOVIMENTAÇÃO</div><h2 id="modal-title">Novo lançamento</h2></div><button type="button" id="close-modal" class="icon-btn close-modal" aria-label="Fechar"><svg class="ic"><use href="#i-x"></use></svg></button></div>
@@ -478,7 +482,8 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     if(jars.length>500)throw new Error('Quantidade de cofrinhos inválida.');
     const cleanJars=jars.map(j=>{
       if(!j||typeof j.id!=='string'||typeof j.name!=='string'||!j.name.trim()||j.name.length>60||!Number.isSafeInteger(j.cents)||j.cents<0||j.cents>1e14||!Number.isSafeInteger(j.goalCents)||j.goalCents<0||j.goalCents>1e14)throw new Error('Cofrinho inválido no backup.');
-      return {id:j.id,name:j.name.trim(),cents:j.cents,goalCents:j.goalCents};
+      if(j.includeInBalance!==undefined&&typeof j.includeInBalance!=='boolean')throw new Error('Configuração de cofrinho inválida no backup.');
+      return {id:j.id,name:j.name.trim(),cents:j.cents,goalCents:j.goalCents,...(j.includeInBalance===false?{includeInBalance:false}:{})};
     });
     if(new Set(cleanJars.map(j=>j.id)).size!==cleanJars.length)throw new Error('Cofrinhos duplicados.');
     return {version:3,transactions:tx,plans,categories:cats,settings:normalizeSettings(raw.settings),cofrinhos:cleanJars};
@@ -540,6 +545,13 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     const expenses=rows.filter(t=>t.kind==='expense').reduce((sum,t)=>sum+t.calculated,0);
     return {month,rows,income,salary,expenses,balance:income-expenses,incomeCount:incomes.length,expenseCount:rows.filter(t=>t.kind==='expense').length};
   }
+  // Ausência da opção significa incluir, para preservar a compatibilidade com a V7.
+  function jarBalanceTotals(){
+    let total=0,included=0;
+    for(const j of state.cofrinhos||[]){total+=j.cents;if(j.includeInBalance!==false)included+=j.cents;}
+    return {total:total/100,included:included/100,excluded:(total-included)/100};
+  }
+  function estimatedBalance(data){return data.income-data.expenses-jarBalanceTotals().included;}
   // Agrega recorrências por eventos de início, término e exceção, sem materializar parcelas.
   function accumulatedThrough(cutoff=null) {
     const current=localDate().slice(0,7);
@@ -574,33 +586,34 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       total+=income-recurring.fixed-one.fixed-income*(recurring.incomePercent+one.incomePercent)-salary*(recurring.salaryPercent+one.salaryPercent);
       if(month===last)break;
     }
-    const reserved=(state.cofrinhos||[]).reduce((sum,j)=>sum+j.cents/100,0);
-    return {total,reserved,free:total-reserved,first,last};
+    const jars=jarBalanceTotals();
+    // free é o dinheiro realmente não reservado, para validar novas reservas.
+    return {total,reserved:jars.total,free:total-jars.total,included:jars.included,excluded:jars.excluded,estimated:total-jars.included,first,last};
   }
   function totalBalanceData(){return accumulatedThrough();}
   function effectivePlan() {return state.plans[selectedMonth]||{expenseLimit:null,savingsGoal:null}}
   function updateMonth(amount) {
     const next=addMonths(selectedMonth,amount);
-    if(!validMonth(next)) return;
+    if(activeView==='overview'||!validMonth(next)) return;
     selectedMonth=next;render();
   }
   function switchView(view) {
     if (!['overview','transactions','planning','settings','cofrinhos','reports'].includes(view)) return;
     activeView=view;
-    if(view==='overview')selectedMonth=localDate().slice(0,7);
     $$('[data-screen]').forEach(el=>el.classList.toggle('hidden',el.dataset.screen!==view));
-    $$('[data-nav]').forEach(el=>{el.classList.toggle('active',el.dataset.nav===view);if(el.dataset.nav===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+    $$('.nav-link[data-nav],.bottom-link[data-nav]').forEach(el=>{el.classList.toggle('active',el.dataset.nav===view);if(el.dataset.nav===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
     $('#mobile-fab').classList.toggle('hidden',view==='settings');
     window.scrollTo({top:0,behavior:'auto'});
     render();
   }
   function render() {
-    if(activeView==='overview')selectedMonth=localDate().slice(0,7);
-    $('#month-picker').classList.toggle('hidden',activeView==='overview');
+    const home=activeView==='overview';
+    if(home)selectedMonth=localDate().slice(0,7);
+    for(const id of ['month-prev','month-next'])$('#'+id).disabled=home;
     $('#month-display').textContent=monthLabel(selectedMonth);
     const data=monthData(selectedMonth);
     applySettings();
-    renderOverview();
+    renderOverview(data);
     renderReports(data);
     fillFilterCategories();
     renderTransactions(data);
@@ -609,31 +622,30 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     renderSettings();
     renderJars();
   }
-  // A tela inicial sempre usa o mês civil atual e o saldo total dos cofrinhos.
-  function currentMonthEstimate() {
-    const d=monthData(localDate().slice(0,7));
-    const reservedCents=(state.cofrinhos||[]).reduce((sum,j)=>sum+j.cents,0);
-    return {month:d.month, balance:(Math.round(d.balance*100)-reservedCents)/100};
-  }
-  function renderOverview() {
-    const estimate=currentMonthEstimate();
-    $('#home-estimate-month').textContent=monthLabel(estimate.month);
-    $('#home-estimate-value').textContent=formatMoney(estimate.balance);
-    $('#home-estimate-value').style.color=estimate.balance<0?'#ffc3b7':'';
+  function renderOverview(d) {
+    const current=activeView==='overview'?d:monthData(localDate().slice(0,7)),estimated=estimatedBalance(current);
+    $('#home-estimate-month').textContent=monthLabel(current.month);
+    $('#home-estimated-value').textContent=formatMoney(estimated);
+    $('#home-estimated-value').style.color=estimated<0?'#ffc3b7':'';
+    const list=$('#recent-list');
+    list.innerHTML=current.rows.length?current.rows.slice(0,5).map(t=>transactionHTML(t)).join(''):emptyHTML('Nenhum lançamento por aqui','Cadastre sua primeira movimentação para acompanhar entradas e saídas.',true);
   }
   function renderReports(d) {
     const accumulated=totalBalanceData();
-    for(const [id,value] of [['total-balance-value',accumulated.total],['total-free-value',accumulated.free],['total-jars-value',accumulated.reserved]]){
+    for(const [id,value] of [['total-balance-value',accumulated.total],['total-free-value',accumulated.estimated],['total-jars-value',accumulated.reserved],['total-included-value',accumulated.included],['total-excluded-value',accumulated.excluded]]){
       const element=$('#'+id);element.textContent=formatMoney(value);element.style.color=value<-.005?'#ffd1c7':'';
     }
-    $('#total-balance-period').textContent=`${monthLabel(accumulated.first)} até ${monthLabel(accumulated.last)} · Inclui as reservas`;
+    $('#total-balance-period').textContent=`${monthLabel(accumulated.first)} até ${monthLabel(accumulated.last)} · Antes de deduzir os cofres`;
+    $('#report-estimated-value').textContent=formatMoney(estimatedBalance(d));
+    $('#report-estimated-value').style.color=estimatedBalance(d)<0?'#b7524e':'';
+    $('#balance-chip').textContent=monthLabel(d.month);
     $('#balance-value').textContent=formatMoney(d.balance);
     $('#balance-value').style.color=d.balance<0?'#ffc3b7':'';
     $('#income-value').textContent=formatMoney(d.income);
     $('#expense-value').textContent=formatMoney(d.expenses);
     $('#income-caption').textContent=`${d.incomeCount} ${d.incomeCount===1?'entrada':'entradas'} no mês`;
     $('#expense-caption').textContent=`${d.expenseCount} ${d.expenseCount===1?'saída':'saídas'} no mês`;
-    $('#balance-caption').textContent=d.balance<0?'As despesas ultrapassaram as entradas':'Entradas menos saídas, sem descontar cofrinhos';
+    $('#balance-caption').textContent=d.balance<0?'As despesas ultrapassaram as entradas':'Antes de deduzir os cofres';
     const insight=$('#insight-strip');
     let text='',kind='neutral',glyph='info';
     if (!d.rows.length) {
@@ -643,7 +655,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     } else if (d.balance<0) {
       text=`Atenção: suas despesas estão ${formatMoney(-d.balance)} acima das entradas neste mês.`;kind='warning';
     } else if (d.income>0) {
-      text=`Você usou ${formatPercent(d.expenses/d.income*100)} das suas entradas e o saldo antes das reservas é ${formatMoney(d.balance)}.`;
+      text=`Você usou ${formatPercent(d.expenses/d.income*100)} das suas entradas e o saldo antes dos cofres é de ${formatMoney(d.balance)}.`;
       kind='good';glyph='check';
     } else {text='Adicione entradas para entender quanto do seu dinheiro está disponível.';}
     const overs=overLimits(d);
@@ -655,8 +667,6 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     insight.innerHTML=icon(glyph)+`<span>${escapeHtml(text)}</span>`;
     renderTrend();
     renderCategoryChart(d);
-    const list=$('#recent-list');
-    list.innerHTML=d.rows.length?d.rows.slice(0,5).map(t=>transactionHTML(t)).join(''):emptyHTML('Nenhum lançamento por aqui','Cadastre sua primeira movimentação para acompanhar entradas e saídas.',true);
   }
   function svgMoney(value) {
     if(value>=1e6)return `${decimal.format(value/1e6)} mi`;
@@ -1446,11 +1456,12 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     $('#jars-total').textContent=jarMoney(jars.reduce((s,j)=>s+j.cents,0));
     $('#jars-count').textContent=String(jars.length);
     $('#jars-free').textContent=formatMoney(jarAvailable());
-    $('#jars-list').innerHTML=jars.length?jars.map(j=>`<article class="surface jar-card"><div class="jar-top"><span class="jar-title"><svg class="ic"><use href="#i-cofre"></use></svg> ${escapeHtml(j.name)}</span><button class="mini-action" data-jar-action="edit" data-jar-id="${escapeHtml(j.id)}" title="Editar cofrinho" aria-label="Editar cofrinho">${icon('edit')}</button></div><div class="jar-amount">${jarMoney(j.cents)}</div><div class="jar-hint">${j.goalCents?'Meta: '+jarMoney(j.goalCents)+' · '+Math.min(100,Math.round(j.cents/j.goalCents*100))+'%':'Sem meta definida'}</div><div class="jar-progress"><div style="width:${j.goalCents?Math.min(100,j.cents/j.goalCents*100):0}%"></div></div><div class="jar-actions"><button class="btn btn-primary" data-jar-action="add" data-jar-id="${escapeHtml(j.id)}">+ Reservar</button><button class="btn btn-outline" data-jar-action="withdraw" data-jar-id="${escapeHtml(j.id)}">Retirar</button><button class="btn btn-danger" data-jar-action="delete" data-jar-id="${escapeHtml(j.id)}">Excluir</button></div></article>`).join(''):'<div class="surface jar-empty empty-state"><h3>Você ainda não criou cofrinhos</h3><p>Crie um para separar dinheiro e acompanhar suas metas.</p></div>';
+    $('#jars-list').innerHTML=jars.length?jars.map(j=>`<article class="surface jar-card"><div class="jar-top"><span class="jar-title"><svg class="ic"><use href="#i-cofre"></use></svg> ${escapeHtml(j.name)}</span><button class="mini-action" data-jar-action="edit" data-jar-id="${escapeHtml(j.id)}" title="Editar cofrinho" aria-label="Editar cofrinho">${icon('edit')}</button></div><div class="jar-amount">${jarMoney(j.cents)}</div><div class="jar-hint">${j.goalCents?'Meta: '+jarMoney(j.goalCents)+' · '+Math.min(100,Math.round(j.cents/j.goalCents*100))+'%':'Sem meta definida'}</div><div class="jar-balance-status ${j.includeInBalance===false?'excluded':''}">${j.includeInBalance===false?'Não desconta do saldo':'Desconta do saldo'}</div><div class="jar-progress"><div style="width:${j.goalCents?Math.min(100,j.cents/j.goalCents*100):0}%"></div></div><div class="jar-actions"><button class="btn btn-primary" data-jar-action="add" data-jar-id="${escapeHtml(j.id)}">+ Reservar</button><button class="btn btn-outline" data-jar-action="withdraw" data-jar-id="${escapeHtml(j.id)}">Retirar</button><button class="btn btn-danger" data-jar-action="delete" data-jar-id="${escapeHtml(j.id)}">Excluir</button></div></article>`).join(''):'<div class="surface jar-empty empty-state"><h3>Você ainda não criou cofrinhos</h3><p>Crie um para separar dinheiro e acompanhar suas metas.</p></div>';
   }
   function jarOpen(id=''){
     const j=(state.cofrinhos||[]).find(x=>x.id===id);
     $('#jar-id').value=j?.id||'';$('#jar-name').value=j?.name||'';$('#jar-goal').value=j?.goalCents?String(j.goalCents/100).replace('.',','):'';
+    $('#jar-include-balance').checked=j?.includeInBalance!==false;
     $('#jar-modal-title').textContent=j?'Editar cofrinho':'Novo cofrinho';$('#jar-modal').classList.remove('hidden');
   }
   function jarCents(text,optional=false){
@@ -1481,7 +1492,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       const pct=parseNumber($('#jar-move-amount').value);
       let cents=0;try{cents=jarPercentAmount(pct,base,month)}catch{}
       const available=accumulatedThrough(month).free;
-      $('#jar-percent-preview').textContent=monthLabel(month)+' · Base: '+formatMoney(value)+' · Valor a reservar: '+jarMoney(cents)+' · Saldo livre: '+formatMoney(available)+'. Reserva única após confirmar.';
+      $('#jar-percent-preview').textContent=monthLabel(month)+' · Base: '+formatMoney(value)+' · Valor a reservar: '+jarMoney(cents)+' · Disponível para reservar: '+formatMoney(available)+'. Reserva única após confirmar.';
       $('#jar-percent-preview').classList.toggle('warning',value<=0||cents/100>available+0.005);
     }
   }
@@ -1498,7 +1509,7 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
       try{
         const name=$('#jar-name').value.trim(),goalCents=jarCents($('#jar-goal').value,true),id=$('#jar-id').value;
         if(!name)throw new Error('Informe o nome do cofrinho.');
-        if(jarSaveChange(()=>{const j=state.cofrinhos.find(x=>x.id===id);if(j){j.name=name;j.goalCents=goalCents}else state.cofrinhos.push({id:generateId(),name,cents:0,goalCents})})){ $('#jar-modal').classList.add('hidden');notify('Cofrinho salvo.');}
+        if(jarSaveChange(()=>{const include=$('#jar-include-balance').checked;const j=state.cofrinhos.find(x=>x.id===id);if(j){j.name=name;j.goalCents=goalCents;if(include)delete j.includeInBalance;else j.includeInBalance=false;}else state.cofrinhos.push({id:generateId(),name,cents:0,goalCents,...(include?{}:{includeInBalance:false})})})){ $('#jar-modal').classList.add('hidden');notify('Cofrinho salvo.');}
       }catch(err){notify(err.message,true)}
     });
     $('#jars-list').addEventListener('click',e=>{
@@ -1535,11 +1546,6 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     $('#add-top').addEventListener('click',()=>openModal());
     $('#mobile-fab').addEventListener('click',()=>openModal());
     $('#see-all').addEventListener('click',()=>switchView('transactions'));
-    $('#open-reports').addEventListener('click',()=>switchView('reports'));
-    const refreshHomeMonth=()=>{if(activeView==='overview'&&selectedMonth!==localDate().slice(0,7))render()};
-    window.addEventListener('focus',refreshHomeMonth);
-    window.addEventListener('pageshow',refreshHomeMonth);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHomeMonth()});
     document.addEventListener('click',e=>{
       const add=e.target.closest('[data-add]');
       if(add)openModal(add.dataset.add);
@@ -1590,6 +1596,8 @@ body.privacy :is(.balance-amount,.summary-number,.transaction-amount,.transactio
     $('#import-file').addEventListener('change',e=>importData(e.target.files?.[0]));
     $('#clear-data').addEventListener('click',clearData);
   }
+  window.addEventListener('pageshow',()=>{if(activeView==='overview'&&selectedMonth!==localDate().slice(0,7))render()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&activeView==='overview'&&selectedMonth!==localDate().slice(0,7))render()});
   bindEvents();
   bindJars();
   bindExtraEvents();
